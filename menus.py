@@ -226,43 +226,44 @@ class VIEW3D_MT_materialutilities_select_by_material(bpy.types.Menu):
                             icon = 'VIEWZOOM'
                             ).show_dialog = True
 
-class VIEW3D_MT_materialutilities_specials(bpy.types.Menu):
-    """Specials menu for Material Utilities"""
+def draw_materialutilities_specials(layout, context):
+    mu_prefs = materialutilities_get_preferences(context)
 
-    bl_idname = 'VIEW3D_MT_materialutilities_specials'
-    bl_label  = "Specials"
+    layout.operator(MATERIAL_OT_materialutilities_merge_base_names.bl_idname,
+                    text = "Merge Base Names",
+                    icon = 'GREASEPENCIL')
 
-    def draw(self, context):
-        mu_prefs = materialutilities_get_preferences(context)
-        layout = self.layout
+    layout.operator(MATERIAL_OT_materialutilities_join_objects.bl_idname,
+                    text = "Join by material",
+                    icon = 'OBJECT_DATAMODE')
 
-        layout.operator(MATERIAL_OT_materialutilities_merge_base_names.bl_idname,
-                        text = "Merge Base Names",
-                        icon = 'GREASEPENCIL')
+    layout.operator(VIEW3D_OT_materialutilities_select_multi_material_objects.bl_idname,
+                    text = "Select multi-material objects",
+                    icon = 'RESTRICT_SELECT_OFF')
 
-        layout.operator(MATERIAL_OT_materialutilities_join_objects.bl_idname,
-                        text = "Join by material",
-                        icon = 'OBJECT_DATAMODE')
+    layout.operator(VIEW3D_OT_materialutilities_separate_by_material.bl_idname,
+                    text = "Separate by material (Object Mode)",
+                    icon = 'MESH_DATA')
 
-        layout.separator()
+    layout.separator()
 
-        layout.operator(VIEW3D_OT_materialutilities_assign_pbr_material.bl_idname,
-                        text = "Assign new PBR material",
-                        icon = 'IMAGE_DATA')
+    layout.operator(VIEW3D_OT_materialutilities_assign_pbr_material.bl_idname,
+                    text = "Assign new PBR material",
+                    icon = 'IMAGE_DATA')
 
-        layout.separator()
+    layout.separator()
 
-        op = layout.operator(MATERIAL_OT_materialutilities_remove_unused_materials.bl_idname,
-                             text = "Remove unused materials",
-                             icon = 'TRASH')
+    layout.operator(MATERIAL_OT_materialutilities_remove_unused_materials.bl_idname,
+                    text = "Remove unused materials",
+                    icon = 'TRASH')
 
-        layout.separator()
+    layout.separator()
 
-        op = layout.operator(MATERIAL_OT_materialutilities_auto_smooth_angle.bl_idname,
-                             text = "Set Auto Smooth",
-                             icon = 'SHADING_SOLID')
-        op.affect = mu_prefs.set_smooth_affect
-        op.angle  = mu_prefs.auto_smooth_angle
+    op = layout.operator(MATERIAL_OT_materialutilities_auto_smooth_angle.bl_idname,
+                         text = "Set Auto Smooth",
+                         icon = 'SHADING_SOLID')
+    op.affect = mu_prefs.set_smooth_affect
+    op.angle  = mu_prefs.auto_smooth_angle
 
 class VIEW3D_MT_materialutilities_main(bpy.types.Menu):
     """Main menu for Material Utilities"""
@@ -318,8 +319,7 @@ class VIEW3D_MT_materialutilities_main(bpy.types.Menu):
         op.affect  = mu_prefs.link_to_affect
         layout.separator()
 
-        layout.menu(VIEW3D_MT_materialutilities_specials.bl_idname,
-                    icon = 'SOLO_ON')
+        draw_materialutilities_specials(layout, context)
 
 
 class NODE_MT_materialutilities_shadereditor_menu(bpy.types.Menu):
@@ -394,5 +394,4 @@ def materialutilities_menu_functions(self, context):
                     icon = 'LINKED')
     layout.separator()
 
-    layout.menu(VIEW3D_MT_materialutilities_specials.bl_idname,
-                icon = 'SOLO_ON')
+    draw_materialutilities_specials(layout, context)

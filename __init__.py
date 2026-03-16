@@ -122,6 +122,8 @@ classes = (
 
     MATERIAL_OT_materialutilities_merge_base_names,
     MATERIAL_OT_materialutilities_join_objects,
+    VIEW3D_OT_materialutilities_select_multi_material_objects,
+    VIEW3D_OT_materialutilities_separate_by_material,
     MATERIAL_OT_materialutilities_auto_smooth_angle,
     MATERIAL_OT_materialutilities_remove_unused_materials,
 
@@ -131,7 +133,6 @@ classes = (
     VIEW3D_MT_materialutilities_select_by_material,
 
     VIEW3D_MT_materialutilities_clean_slots,
-    VIEW3D_MT_materialutilities_specials,
 
     VIEW3D_MT_materialutilities_main,
 

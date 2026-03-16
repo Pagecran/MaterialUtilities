@@ -985,6 +985,96 @@ class MATERIAL_OT_materialutilities_join_objects(bpy.types.Operator):
         return result
 
 
+class VIEW3D_OT_materialutilities_select_multi_material_objects(bpy.types.Operator):
+    """Select mesh objects that use more than one material on their faces"""
+
+    bl_idname = 'view3d.materialutilities_select_multi_material_objects'
+    bl_label = "Select Multi-Material Objects (Material Utilities)"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    affect: EnumProperty(
+            name = "Affect",
+            description = "Which objects to inspect",
+            items = mu_affect_enums,
+            default = 'SELECTED'
+            )
+    selected_collection: StringProperty(
+            name = "Collection",
+            description = "Inspect objects in this selected collection",
+            default = ""
+            )
+    extend_selection: BoolProperty(
+            name = "Extend Selection",
+            description = "Keep the current selection and add matching objects",
+            default = False
+            )
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT'
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        layout = self.layout
+
+        layout.prop(self, 'affect')
+        if self.affect == 'SELECTED_COLLECTION':
+            layout.prop_search(self, 'selected_collection', bpy.data, 'collections')
+        layout.prop(self, 'extend_selection', icon = 'SELECT_EXTEND')
+
+    def execute(self, context):
+        return mu_select_multi_material_objects(self, self.affect,
+                                                self.selected_collection,
+                                                self.extend_selection)
+
+
+class VIEW3D_OT_materialutilities_separate_by_material(bpy.types.Operator):
+    """Separate mesh objects by material directly from Object Mode"""
+
+    bl_idname = 'view3d.materialutilities_separate_by_material'
+    bl_label = "Separate by Material (Material Utilities)"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    affect: EnumProperty(
+            name = "Affect",
+            description = "Which objects to separate",
+            items = mu_affect_enums,
+            default = 'SELECTED'
+            )
+    selected_collection: StringProperty(
+            name = "Collection",
+            description = "Separate objects in this selected collection",
+            default = ""
+            )
+    only_multi_material: BoolProperty(
+            name = "Only Multi-Material",
+            description = "Skip meshes that only use one material on their faces",
+            default = True
+            )
+
+    @classmethod
+    def poll(cls, context):
+        return context.mode == 'OBJECT'
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_props_dialog(self)
+
+    def draw(self, context):
+        layout = self.layout
+
+        layout.prop(self, 'affect')
+        if self.affect == 'SELECTED_COLLECTION':
+            layout.prop_search(self, 'selected_collection', bpy.data, 'collections')
+        layout.prop(self, 'only_multi_material', icon = 'MATERIAL')
+
+    def execute(self, context):
+        return mu_separate_objects_by_material(self, self.affect,
+                                               self.selected_collection,
+                                               self.only_multi_material)
+
+
 class MATERIAL_OT_materialutilities_auto_smooth_angle(bpy.types.Operator):
     """Set Auto smooth values for selected objects"""
     # Inspired by colkai

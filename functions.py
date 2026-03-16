@@ -829,6 +829,163 @@ def mu_change_material_link(self, link, affect, override_data_material = False,
 
     return {'FINISHED'}
 
+def mu_get_affected_objects(self, affect, selected_collection = ""):
+    """Return objects for the chosen affect scope."""
+
+    if affect == "ACTIVE":
+        active_object = bpy.context.active_object
+        return [active_object] if active_object is not None else []
+    if affect == "SELECTED":
+        return list(bpy.context.selected_editable_objects)
+    if affect == "ACTIVE_COLLECTION":
+        return list(bpy.context.collection.objects)
+    if affect == "SELECTED_COLLECTION":
+        collection = bpy.data.collections.get(selected_collection)
+        if collection is None:
+            self.report({'WARNING'}, "No collection selected!")
+            return None
+        return list(collection.objects)
+    if affect == "SCENE":
+        return list(bpy.context.scene.objects)
+    if affect == "ALL":
+        return list(bpy.data.objects)
+    return []
+
+def mu_get_mesh_used_material_index_count(object):
+    """Return the number of material slots actually used by mesh polygons."""
+
+    if object is None or object.type != 'MESH':
+        return 0
+
+    slot_count = len(object.material_slots)
+    if slot_count == 0:
+        return 0
+
+    used_indices = set()
+    for poly in object.data.polygons:
+        if poly.material_index < slot_count:
+            used_indices.add(poly.material_index)
+
+    return len(used_indices)
+
+def mu_restore_selection(object_names, active_name = ""):
+    """Restore object selection from a list of names."""
+
+    bpy.ops.object.select_all(action = 'DESELECT')
+
+    active_object = None
+    for name in object_names:
+        object = bpy.data.objects.get(name)
+        if object is None:
+            continue
+
+        try:
+            object.select_set(True)
+        except RuntimeError:
+            continue
+
+        if active_object is None or name == active_name:
+            active_object = object
+
+    if active_object is not None:
+        bpy.context.view_layer.objects.active = active_object
+
+def mu_select_multi_material_objects(self, affect, selected_collection = "",
+                                     extend_selection = False):
+    """Select mesh objects that use more than one material on their faces."""
+
+    objects = mu_get_affected_objects(self, affect, selected_collection)
+    if objects is None:
+        return {'CANCELLED'}
+
+    if not extend_selection:
+        bpy.ops.object.select_all(action = 'DESELECT')
+
+    matches = []
+
+    for object in objects:
+        if mu_get_mesh_used_material_index_count(object) < 2:
+            continue
+
+        try:
+            object.select_set(True)
+        except RuntimeError:
+            continue
+
+        matches.append(object)
+
+    if not matches:
+        self.report({'INFO'}, "No mesh objects found with multiple used materials")
+        return {'CANCELLED'}
+
+    bpy.context.view_layer.objects.active = matches[0]
+    self.report({'INFO'}, "Selected %d multi-material object(s)" % len(matches))
+
+    return {'FINISHED'}
+
+def mu_separate_objects_by_material(self, affect, selected_collection = "",
+                                    only_multi_material = True):
+    """Run Separate by Material from Object Mode on the chosen mesh objects."""
+
+    objects = mu_get_affected_objects(self, affect, selected_collection)
+    if objects is None:
+        return {'CANCELLED'}
+
+    original_selection = [object.name for object in bpy.context.selected_objects]
+    active_object = bpy.context.view_layer.objects.active
+    active_name = active_object.name if active_object is not None else ""
+
+    separated_names = []
+    processed_count = 0
+    skipped_count = 0
+
+    for object in objects:
+        if object is None or object.type != 'MESH':
+            continue
+
+        if len(object.data.polygons) == 0:
+            skipped_count += 1
+            continue
+
+        if only_multi_material and mu_get_mesh_used_material_index_count(object) < 2:
+            skipped_count += 1
+            continue
+
+        try:
+            bpy.ops.object.select_all(action = 'DESELECT')
+            object.select_set(True)
+            bpy.context.view_layer.objects.active = object
+            bpy.ops.object.mode_set(mode = 'EDIT')
+            bpy.ops.mesh.select_all(action = 'SELECT')
+            bpy.ops.mesh.separate(type = 'MATERIAL')
+            bpy.ops.object.mode_set(mode = 'OBJECT')
+        except RuntimeError:
+            try:
+                bpy.ops.object.mode_set(mode = 'OBJECT')
+            except RuntimeError:
+                pass
+            skipped_count += 1
+            continue
+
+        processed_count += 1
+
+        for selected_object in bpy.context.selected_objects:
+            if selected_object.name not in separated_names:
+                separated_names.append(selected_object.name)
+
+    if processed_count == 0:
+        mu_restore_selection(original_selection, active_name)
+        self.report({'INFO'}, "No mesh objects were separated by material")
+        return {'CANCELLED'}
+
+    mu_restore_selection(separated_names)
+    self.report({'INFO'},
+                "Separated %d object(s) by material%s" %
+                (processed_count,
+                 " (%d skipped)" % skipped_count if skipped_count else ""))
+
+    return {'FINISHED'}
+
 def mu_join_objects(self, materials):
     """Join objects together based on their material"""
 
