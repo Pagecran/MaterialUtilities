@@ -615,7 +615,7 @@ class MATERIAL_OT_materialutilities_merge_base_names(bpy.types.Operator):
                                             "Use (Python Style) RegEx. "
                                             "Make sure you have two groups "
                                             "(one for the name and one for the suffix)",
-                            default = "^%BASE_NAME\.(\d{1,3})$"
+                            default = r"^%BASE_NAME\.(\d{1,3})$"
                             )
 
     is_not_undo = False

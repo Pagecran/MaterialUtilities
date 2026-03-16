@@ -1,3 +1,15 @@
+# Material Utilities
+
+This repository is structured as a Blender Extension source tree.
+
+To build a new extension package:
+
+- `<path_to_blender> -c extension build --source-dir=./source`
+
+The add-on source lives in `source/`.
+
+---
+
 # Material utilities v3.0.2 (Stable)
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)

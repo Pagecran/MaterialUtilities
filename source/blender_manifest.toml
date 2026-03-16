@@ -1,0 +1,16 @@
+schema_version = "1.0.0"
+id = "material_utilities"
+name = "Material Utilities"
+version = "3.0.2"
+tagline = "Material tools for the 3D View and Shader Editor"
+maintainer = "Pagecran"
+type = "add-on"
+tags = ["Material"]
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+website = "https://github.com/Pagecran/MaterialUtilities"
+copyright = [
+    "2024 MichaleW",
+    "2024 ChrisHinde",
+    "2026 Pagecran",
+]

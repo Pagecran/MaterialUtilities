@@ -32,17 +32,6 @@
 #
 # ##### END GPL LICENSE BLOCK #####
 
-bl_info = {
-    "name": "Material Utilities",
-    "author": "ChrisHinde, MichaleW",
-    "version": (3, 0, 2),
-    "blender": (4, 2, 0),
-    "location": "View3D > Shift + Q key",
-    "description": "Menu of material tools (assign, select..) in the 3D View",
-    "doc_url": "{BLENDER_MANUAL_URL}/addons/materials/material_utils.html",
-    "category": "Material"
-}
-
 """
 This script has several functions and operators, grouped for convenience:
 

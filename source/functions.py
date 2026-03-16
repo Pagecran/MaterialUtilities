@@ -710,7 +710,7 @@ def mu_replace_multiple_materials(self, materials_a, materials_b,
 
         for mat in mats_org_strlst_old:
             mat = mat.replace("\t", "  ")
-            mats = re.split("\s\s+", mat)
+            mats = re.split(r"\s\s+", mat)
 
             mats_org_strlst.append(mats[0])
             if len(mats) != 1:
