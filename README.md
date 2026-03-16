@@ -1,12 +1,12 @@
 # Material Utilities
 
-This repository is structured as a Blender Extension source tree.
+This repository is structured as a Blender Extension.
 
 To build a new extension package:
 
-- `<path_to_blender> -c extension build --source-dir=./source`
+- `<path_to_blender> -c extension build --source-dir=.`
 
-The add-on source lives in `source/`.
+The add-on source lives at the repository root.
 
 ---
 
